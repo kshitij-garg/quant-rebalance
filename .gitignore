@@ -1,0 +1,36 @@
+# ─── Private / Sensitive Data ────────────────────────────────────────────────
+# Never commit actual portfolio CSV files with real holdings
+data/*.csv
+*.csv
+
+# ─── Python Backend (not needed for GitHub Pages) ─────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# ─── Python App Cache ─────────────────────────────────────────────────────────
+.pytest_cache/
+*.log
+
+# ─── System / Editor ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ─── Node (if used) ──────────────────────────────────────────────────────────
+node_modules/
+.npm/

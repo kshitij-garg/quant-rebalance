@@ -1,0 +1,530 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuantRebalance | Financial Times Edition Portfolio Engine</title>
+  <meta name="description" content="Financial Times styled institutional portfolio rebalancer, technical indicator analyzer, and fundamental consensus price target engine for Indian equities, ETFs, and mutual funds.">
+  <!-- Google Fonts: Newsreader (Serif), Playfair Display, Inter (UI), JetBrains Mono (Tabular Figures) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Playfair+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="ft-paper-theme">
+  <!-- Top FT Masthead Border -->
+  <div class="ft-top-stripe"></div>
+
+  <!-- Navigation / Masthead Header -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand-area">
+        <div class="ft-edition-tag">FINANCIAL TIMES STYLE EDITION &bull; DALAL STREET & NSE</div>
+        <div class="brand-title-row">
+          <h1 class="brand-name">Quant<span class="ft-accent">Rebalance</span></h1>
+          <span class="brand-badge">PORTFOLIO INTELLIGENCE</span>
+        </div>
+        <div class="brand-subtitle">Institutional Asset Allocation, Quantitative Scoring & Tax-Efficient Rebalancing</div>
+      </div>
+
+      <div class="masthead-controls">
+        <div class="market-status-badge">
+          <span class="pulse-indicator"></span>
+          <span class="status-title">NSE / BSE LIVE MARKET</span>
+          <span class="sync-time" id="last-sync-time">Synced: Today 09:30 IST</span>
+        </div>
+
+        <div class="masthead-buttons">
+          <!-- Theme Switcher -->
+          <button class="btn btn-ft-toggle" id="btn-theme-toggle" title="Toggle between FT Classic Salmon Paper and FT Dark Night Edition">
+            <span id="theme-toggle-icon">🌙</span>
+            <span id="theme-toggle-text">FT Dark Edition</span>
+          </button>
+
+          <button class="btn btn-secondary btn-sm" id="btn-refresh-data" title="Refresh Live Market Data">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 4v6h-6M1 20v-6h6"></path>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>Refresh Quotes</span>
+          </button>
+
+          <button class="btn btn-ft-primary btn-sm" id="btn-open-upload-modal">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path>
+            </svg>
+            <span>Upload Daily CSV</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    <!-- Top Editorial KPI Section -->
+    <section class="kpi-grid">
+      <div class="kpi-card" id="card-total-val">
+        <div class="kpi-header">
+          <span class="kpi-label">PORTFOLIO VALUATION</span>
+          <span class="kpi-badge badge-neutral" id="kpi-day-badge">+0.13% Today</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-main-number font-serif" id="kpi-total-val">₹29,75,780</span>
+          <span class="kpi-subtext" id="kpi-day-pnl">+₹3,951 today</span>
+        </div>
+        <div class="kpi-meta-line">Synthetic demo portfolio &bull; Live market feed</div>
+      </div>
+
+      <div class="kpi-card" id="card-pnl">
+        <div class="kpi-header">
+          <span class="kpi-label">TOTAL UNREALIZED P&L</span>
+          <span class="kpi-badge badge-success" id="kpi-pnl-pct">+5.52% Net</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-main-number font-serif text-success" id="kpi-pnl-val">+₹1,55,575</span>
+          <span class="kpi-subtext">Invested Cost: <strong id="kpi-invested-val">₹28,20,205</strong></span>
+        </div>
+        <div class="kpi-meta-line">Across Equities, ETFs & Mutual Funds (Demo Data)</div>
+      </div>
+
+      <div class="kpi-card" id="card-dry-powder">
+        <div class="kpi-header">
+          <span class="kpi-label">LIQUID ARBITRAGE BUFFER</span>
+          <span class="kpi-badge badge-claret" id="kpi-cash-pct">25.04% Reserve</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-main-number font-serif text-claret" id="kpi-cash-val">₹7,45,000</span>
+          <span class="kpi-subtext">Sample Liquid Arbitrage Fund (Demo)</span>
+        </div>
+        <div class="kpi-meta-line">Tax-efficient deployable capital</div>
+      </div>
+
+      <div class="kpi-card" id="card-rebalance-health">
+        <div class="kpi-header">
+          <span class="kpi-label">REBALANCE ALPHA STATUS</span>
+          <span class="kpi-badge badge-amber" id="kpi-opp-badge">Demo Ready</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-main-number font-serif text-teal" id="kpi-health-status">High Dry Powder</span>
+          <span class="kpi-subtext">Deployable without selling equities</span>
+        </div>
+        <div class="kpi-meta-line">Tax Drag: 0% under smart inflow</div>
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="view-tabs-wrapper">
+      <div class="view-tabs" role="tablist">
+        <button class="tab-btn active" id="tab-btn-holdings" data-view="view-holdings" role="tab" aria-selected="true">
+          <span>Holdings & Technical Scores</span>
+          <span class="tab-pill-count" id="badge-total-holdings">22</span>
+        </button>
+
+        <button class="tab-btn" id="tab-btn-rebalance" data-view="view-rebalance" role="tab" aria-selected="false">
+          <span>Rebalancing Engine & Execution Orders</span>
+          <span class="tab-pill-action" id="badge-action-orders">7 Orders</span>
+        </button>
+
+        <button class="tab-btn" id="tab-btn-allocation" data-view="view-allocation" role="tab" aria-selected="false">
+          <span>Strategic Asset Allocation & Drift</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- VIEW 1: HOLDINGS & TECHNICAL SCORES -->
+    <section class="view-content active" id="view-holdings">
+      <!-- Recommendation Category Isolation Cards -->
+      <div class="category-focus-container">
+        <div class="category-focus-title">
+          <span class="editorial-label">RECOMMENDATION CATEGORIES & STRATEGIC THEMES</span>
+          <span class="editorial-sub">Click any card to isolate and inspect specific holdings</span>
+        </div>
+        
+        <div class="category-cards-grid" id="category-cards-grid">
+          <!-- Populated Dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Filter & Sort Toolbar -->
+      <div class="filter-toolbar">
+        <div class="filter-left-group">
+          <!-- Asset Class Filter Chips -->
+          <div class="filter-categories" id="category-filter-buttons">
+            <button class="category-chip active" data-category="all">All Holdings</button>
+            <button class="category-chip" data-category="Direct Equities">Equities</button>
+            <button class="category-chip" data-category="Index & Sectoral ETFs">ETFs</button>
+            <button class="category-chip" data-category="Mutual Funds">Mutual Funds</button>
+            <button class="category-chip" data-category="Commodities">Commodities</button>
+            <button class="category-chip" data-category="Arbitrage / Cash">Arbitrage Cash</button>
+          </div>
+
+          <!-- Quick Isolation Chips -->
+          <div class="quick-isolation-chips">
+            <button class="isolation-chip chip-oversold" id="chip-filter-oversold" data-filter="oversold">
+              🔥 Oversold Dips (RSI ≤ 32)
+            </button>
+            <button class="isolation-chip chip-strong-buy" id="chip-filter-strong-buy" data-filter="strong_buy">
+              ⭐ Strong Buys Only
+            </button>
+            <button class="isolation-chip chip-gainers" id="chip-filter-gainers" data-filter="gainers">
+              ▲ Gainers Only
+            </button>
+            <button class="isolation-chip chip-laggards" id="chip-filter-laggards" data-filter="laggards">
+              ▼ Drawdowns Only
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-right-group">
+          <!-- Search Box -->
+          <div class="search-input-wrapper">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="holding-search-input" placeholder="Search ticker, name, or theme...">
+            <button class="clear-search-btn" id="btn-clear-search" style="display: none;">&times;</button>
+          </div>
+
+          <!-- View Mode Toggle: Grouped vs Flat -->
+          <div class="view-mode-toggle">
+            <button class="view-mode-btn" id="btn-mode-grouped" data-mode="grouped" title="Group by Recommendation Category">
+              📑 Grouped
+            </button>
+            <button class="view-mode-btn active" id="btn-mode-flat" data-mode="flat" title="Flat Sortable Table">
+              📋 Flat Table
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Filter Banner (Visible when isolated) -->
+      <div class="active-filter-banner" id="active-filter-banner" style="display: none;">
+        <span id="active-filter-text">Isolating selected holdings</span>
+        <button class="btn-reset-filters" id="btn-reset-filters">Clear Filter ✕</button>
+      </div>
+
+      <!-- Holdings Table Container -->
+      <div class="table-responsive">
+        <table class="holdings-table" id="holdings-data-table">
+          <thead>
+            <tr>
+              <th class="sortable-th" data-sort="instrument">
+                <div class="th-content">
+                  <span>INSTRUMENT & CATEGORY</span>
+                  <span class="sort-icon" id="sort-icon-instrument">↕</span>
+                </div>
+              </th>
+              <th class="sortable-th text-right" data-sort="qty">
+                <div class="th-content justify-end">
+                  <span>QTY & COST</span>
+                  <span class="sort-icon" id="sort-icon-qty">↕</span>
+                </div>
+              </th>
+              <th class="sortable-th text-right" data-sort="ltp">
+                <div class="th-content justify-end">
+                  <span>LTP / NAV</span>
+                  <span class="sort-icon" id="sort-icon-ltp">↕</span>
+                </div>
+              </th>
+              <th class="sortable-th text-right" data-sort="val">
+                <div class="th-content justify-end">
+                  <span>CURRENT VALUE</span>
+                  <span class="sort-icon" id="sort-icon-val">▼</span>
+                </div>
+              </th>
+              <th class="sortable-th text-right" data-sort="pnl">
+                <div class="th-content justify-end">
+                  <span>UNREALIZED P&L</span>
+                  <span class="sort-icon" id="sort-icon-pnl">↕</span>
+                </div>
+              </th>
+              <th class="sortable-th text-center" data-sort="rsi">
+                <div class="th-content justify-center">
+                  <span>TECHNICAL & RSI</span>
+                  <span class="sort-icon" id="sort-icon-rsi">↕</span>
+                </div>
+              </th>
+              <th class="sortable-th text-center" data-sort="upside">
+                <div class="th-content justify-center">
+                  <span>VALUATION & UPSIDE</span>
+                  <span class="sort-icon" id="sort-icon-upside">↕</span>
+                </div>
+              </th>
+              <th class="sortable-th text-center" data-sort="score">
+                <div class="th-content justify-center">
+                  <span>SCORE & RATING</span>
+                  <span class="sort-icon" id="sort-icon-score">↕</span>
+                </div>
+              </th>
+              <th class="text-center">
+                <span>SWING TARGET & SL</span>
+              </th>
+              <th class="text-center">
+                <span>INSPECT</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="holdings-tbody">
+            <!-- Dynamic Rows Injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 2: REBALANCING ENGINE & SIMULATOR -->
+    <section class="view-content" id="view-rebalance">
+      <div class="rebalance-dashboard-layout">
+        <!-- Rebalance Controls Panel -->
+        <aside class="rebalance-controls">
+          <div class="panel-section-title">
+            <h2 class="panel-h2 font-serif">Rebalancing Parameters</h2>
+            <div class="panel-h2-sub">Institutional asset allocation and strategic drift control</div>
+          </div>
+
+          <!-- Strategy Selection -->
+          <div class="control-group">
+            <label class="control-label">Allocation Strategy Model</label>
+            <div class="strategy-selector-cards" id="strategy-cards-container">
+              <div class="strategy-card selected" data-strategy="core_satellite">
+                <div class="strategy-header">
+                  <span class="strategy-title">Strategic Core-Satellite</span>
+                  <span class="chip-recommended">Recommended</span>
+                </div>
+                <p class="strategy-desc">40% Core (Bluechip Equities + Index ETFs), 25% Satellite Growth Alpha, 10% Gold/Silver Hedge, 25% Arbitrage Buffer.</p>
+              </div>
+
+              <div class="strategy-card" data-strategy="balanced_growth">
+                <div class="strategy-header">
+                  <span class="strategy-title">Aggressive Growth</span>
+                </div>
+                <p class="strategy-desc">55% Equities & ETFs, 25% Active Mutual Funds, 10% Commodities, 10% Cash Buffer.</p>
+              </div>
+
+              <div class="strategy-card" data-strategy="wealth_preservation">
+                <div class="strategy-header">
+                  <span class="strategy-title">Capital Preservation</span>
+                </div>
+                <p class="strategy-desc">40% Liquid Arbitrage Cash Buffer, 15% Precious Metals, 45% High-Quality Bluechip Assets.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Execution Mode Toggle -->
+          <div class="control-group">
+            <label class="control-label">Tax-Efficient Execution Mode</label>
+            <div class="mode-toggle-group">
+              <button class="mode-toggle-btn active" id="btn-mode-smart" data-mode="smart_inflow">
+                <strong>Smart Cash Inflow Deployment</strong>
+                <span>Deploy from Arbitrage Reserve (Zero Capital Gains Tax)</span>
+              </button>
+              <button class="mode-toggle-btn" id="btn-mode-full" data-mode="full_rebalance">
+                <strong>Full Two-Way Rebalance</strong>
+                <span>Trim Overweight Positions + Buy Underweight</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Fresh Capital Inflow Slider -->
+          <div class="control-group">
+            <div class="slider-label-row">
+              <label class="control-label">Fresh Capital Injection (SIP / Cash)</label>
+              <span class="slider-val text-teal font-mono font-bold" id="lbl-fresh-capital">₹0</span>
+            </div>
+            <input type="range" class="range-slider" id="slider-fresh-capital" min="0" max="2000000" step="25000" value="0">
+            <div class="slider-ticks font-mono">
+              <span>₹0</span>
+              <span>₹5 Lakhs</span>
+              <span>₹10 Lakhs</span>
+              <span>₹20 Lakhs</span>
+            </div>
+          </div>
+
+          <!-- Tolerance Band Slider -->
+          <div class="control-group">
+            <div class="slider-label-row">
+              <label class="control-label">Tolerance Drift Band</label>
+              <span class="slider-val text-amber font-mono font-bold" id="lbl-tolerance">±3.0%</span>
+            </div>
+            <input type="range" class="range-slider" id="slider-tolerance" min="1" max="8" step="0.5" value="3">
+            <span class="helper-text">Trades trigger only when asset drift exceeds this band to prevent excessive turnover.</span>
+          </div>
+
+          <!-- Trigger Button -->
+          <button class="btn btn-ft-primary btn-block btn-lg" id="btn-calculate-rebalance">
+            <span>Run Rebalance Simulation</span>
+          </button>
+        </aside>
+
+        <!-- Rebalance Order Execution Sheet -->
+        <div class="rebalance-orders-panel">
+          <div class="orders-header-row">
+            <div>
+              <h2 class="panel-main-title font-serif">Actionable Order Execution Sheet</h2>
+              <p class="panel-subtitle">Calculated orders prioritized by quantitative score, technical RSI pullbacks, and consensus upside.</p>
+            </div>
+            <div class="order-action-buttons">
+              <button class="btn btn-outline btn-sm" id="btn-copy-orders">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copy Orders</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btn-export-orders-csv">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+                </svg>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Orders Summary Bar -->
+          <div class="orders-summary-cards" id="orders-summary-container">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Orders Table -->
+          <div class="table-responsive">
+            <table class="orders-table" id="orders-data-table">
+              <thead>
+                <tr>
+                  <th>ACTION</th>
+                  <th>INSTRUMENT & THEME</th>
+                  <th>ASSET CLASS</th>
+                  <th class="text-right">CURRENT VAL</th>
+                  <th class="text-right">TARGET VAL</th>
+                  <th class="text-right">LTP</th>
+                  <th class="text-center">ORDER UNITS</th>
+                  <th class="text-right">ORDER AMOUNT</th>
+                  <th class="text-center">PRIORITY</th>
+                  <th class="text-center">SWING T1 & T2</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ASSET ALLOCATION & DRIFT MATRIX -->
+    <section class="view-content" id="view-allocation">
+      <div class="allocation-grid">
+        <!-- Doughnut Charts -->
+        <div class="chart-card">
+          <div class="panel-section-title">
+            <h3 class="font-serif">Current Asset Class Allocation</h3>
+          </div>
+          <div class="chart-container" style="height: 320px; position: relative;">
+            <canvas id="chart-current-allocation"></canvas>
+          </div>
+        </div>
+
+        <!-- Target Comparison Bar Chart -->
+        <div class="chart-card">
+          <div class="panel-section-title">
+            <h3 class="font-serif">Current vs Target Strategic Weights (%)</h3>
+          </div>
+          <div class="chart-container" style="height: 320px; position: relative;">
+            <canvas id="chart-drift-bars"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drift Analysis Table -->
+      <div class="drift-table-panel">
+        <div class="panel-section-title">
+          <h3 class="font-serif">Asset Class Drift Matrix & Bounds</h3>
+        </div>
+        <div class="table-responsive">
+          <table class="drift-table" id="drift-data-table">
+            <thead>
+              <tr>
+                <th>ASSET CLASS</th>
+                <th class="text-right">CURRENT VALUE</th>
+                <th class="text-right">CURRENT WEIGHT</th>
+                <th class="text-right">TARGET WEIGHT</th>
+                <th class="text-right">TARGET VALUE</th>
+                <th class="text-right">DRIFT (%)</th>
+                <th class="text-right">DRIFT VALUE</th>
+                <th class="text-center">BOUND STATUS</th>
+                <th class="text-center">REBALANCE ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="drift-tbody">
+              <!-- Injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: DEEP DIVE STOCK ANALYSIS -->
+  <div class="modal-backdrop" id="deepdive-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-ticker font-serif" id="modal-ticker">SYMBOL</span>
+          <span class="modal-company-name" id="modal-company-name">Instrument Details</span>
+          <span class="badge" id="modal-badge-rec">STRONG BUY</span>
+        </div>
+        <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+      </div>
+
+      <div class="modal-body" id="modal-content-area">
+        <!-- Populated Dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DAILY CSV UPLOAD -->
+  <div class="modal-backdrop" id="upload-modal">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title font-serif">Upload Daily Holdings CSV</h3>
+          <p class="modal-subtitle">Import your daily broker statement (Zerodha Kite, Groww, Upstox, Angel One, ICICI Direct).</p>
+        </div>
+        <button class="modal-close-btn" id="upload-modal-close-btn">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="upload-dropzone" id="csv-dropzone">
+          <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+          <div class="dropzone-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+          </div>
+          <p class="dropzone-title font-serif">Drag & drop your daily CSV file here</p>
+          <p class="dropzone-sub">or <span class="browse-link">browse from your computer</span></p>
+          <span class="dropzone-hint">Supports Zerodha, Groww, Upstox, Angel One, or custom CSV with LTP & Qty</span>
+        </div>
+
+        <div class="sample-load-section">
+          <div class="divider"><span>OR RESTORE DEFAULT</span></div>
+          <button class="btn btn-secondary btn-block" id="btn-load-sample">
+            <span>Load Synthetic Demo Portfolio (22 Random Holdings)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
