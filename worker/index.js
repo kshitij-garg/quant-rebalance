@@ -63,8 +63,10 @@ async function getYahooCrumb() {
     headers: { 'User-Agent': UA },
     redirect: 'manual',
   });
-  const setCookie = initRes.headers.get('set-cookie') || '';
-  const cookiePair = setCookie.split(';')[0];
+  const rawCookies = typeof initRes.headers.getSetCookie === 'function'
+    ? initRes.headers.getSetCookie()
+    : (initRes.headers.get('set-cookie') ? [initRes.headers.get('set-cookie')] : []);
+  const cookiePair = rawCookies.map(c => c.split(';')[0]).filter(Boolean).join('; ');
   if (!cookiePair) return null;
 
   const crumbRes = await fetch('https://query2.finance.yahoo.com/v1/test/getcrumb', {
@@ -188,12 +190,25 @@ export default {
       }, 200, cors);
     }
 
-    const cached = await cache.match(cacheKey);
+    let cached = null;
+    try {
+      cached = await cache.match(cacheKey);
+    } catch {
+      cached = null;
+    }
     if (cached) {
       const cloned = new Response(cached.body, cached);
       Object.entries(cors).forEach(([k, v]) => cloned.headers.set(k, v));
       return cloned;
     }
+
+    const putCache = resp => {
+      try {
+        ctx.waitUntil(cache.put(cacheKey, resp.clone()).catch(() => {}));
+      } catch {
+        // Cache API unavailable on this runtime
+      }
+    };
 
     // 1. Technical OHLC chart endpoint
     if (url.pathname === '/api/chart') {
@@ -209,7 +224,7 @@ export default {
       if (!data) return jsonResponse({ error: 'Chart unavailable' }, 502, cors);
 
       const resp = jsonResponse(data, 200, cors, 300);
-      ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+      putCache(resp);
       return resp;
     }
 
@@ -223,7 +238,7 @@ export default {
       if (!data) return jsonResponse({ error: 'Fundamentals unavailable' }, 502, cors);
 
       const resp = jsonResponse(data, 200, cors, 900);
-      ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+      putCache(resp);
       return resp;
     }
 
@@ -234,7 +249,7 @@ export default {
       const mfRes = await fetch(`https://api.mfapi.in/mf/search?q=${encodeURIComponent(q)}`);
       if (!mfRes.ok) return jsonResponse({ error: 'MF search unavailable' }, 502, cors);
       const resp = jsonResponse(await mfRes.json(), 200, cors, 3600);
-      ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+      putCache(resp);
       return resp;
     }
 
@@ -243,7 +258,7 @@ export default {
       const mfRes = await fetch(`https://api.mfapi.in/mf/${mfMatch[1]}/latest`);
       if (!mfRes.ok) return jsonResponse({ error: 'MF NAV unavailable' }, 502, cors);
       const resp = jsonResponse(await mfRes.json(), 200, cors, 3600);
-      ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+      putCache(resp);
       return resp;
     }
 
