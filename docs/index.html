@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Playfair+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
   <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="ft-paper-theme">
@@ -32,8 +32,8 @@
       <div class="masthead-controls">
         <div class="market-status-badge">
           <span class="pulse-indicator"></span>
-          <span class="status-title">NSE / BSE LIVE MARKET</span>
-          <span class="sync-time" id="last-sync-time">Synced: Today 09:30 IST</span>
+          <span class="status-title" id="market-status-title">DEMO SNAPSHOT</span>
+          <span class="sync-time" id="last-sync-time">Local CSV mode &bull; no proxy</span>
         </div>
 
         <div class="masthead-buttons">
@@ -513,6 +513,16 @@
         </div>
 
         <div class="sample-load-section">
+          <div class="divider"><span>PRIVACY &amp; LIVE DATA PROXY</span></div>
+          <p style="font-size:0.76rem;color:var(--ft-muted);line-height:1.45;margin:0 0 10px;">
+            Your CSV is parsed purely in browser memory and never uploaded. By default, no network calls leave your browser on upload (your CSV's LTP, cost &amp; P&amp;L render immediately).
+            To fetch live NSE/BSE quotes, fundamentals &amp; AMFI NAVs without flaky public proxies, paste your own Cloudflare Worker URL below (<a href="https://github.com/kshitij-garg/quant-rebalance/tree/master/worker" target="_blank" rel="noopener noreferrer">setup guide</a>). Only ticker symbols are sent to it.
+          </p>
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;">
+            <input type="url" id="proxy-url-input" placeholder="https://quant-rebalance-proxy.<you>.workers.dev" style="flex:1;padding:7px 10px;border:1px solid var(--ft-border);border-radius:4px;background:var(--ft-card-bg);color:var(--ft-ink);font-size:0.78rem;font-family:var(--font-mono);">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-save-proxy">Save</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-clear-proxy">Clear</button>
+          </div>
           <div class="divider"><span>OR RESTORE DEFAULT</span></div>
           <button class="btn btn-secondary btn-block" id="btn-load-sample">
             <span>Load Synthetic Demo Portfolio (22 Random Holdings)</span>

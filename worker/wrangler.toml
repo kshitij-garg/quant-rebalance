@@ -1,0 +1,7 @@
+name = "quant-rebalance-proxy"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+# Restrict CORS origins if hosting on a custom domain:
+# [vars]
+# ALLOWED_ORIGINS = "https://kshitij-garg.github.io"
